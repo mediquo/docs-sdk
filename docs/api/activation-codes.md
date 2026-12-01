@@ -118,6 +118,12 @@ Use this endpoint to retrieve activation codes. Can be filtered with query param
 | created_at                 | datetime | No       | The creation date of the activation code                      |
 | meta                       | string   | Yes      | Free text field                                               |
 | redemptions                | array    | No       | Patients who have redeemed the code                           |
+| redemptions.patient_code   | string   | No       | The patient code to send to the patient migration endpoint    |
+| redemptions.first_name     | string   | Yes      | The patient first name                                        |
+| redemptions.last_name      | string   | Yes      | The patient last name                                         |
+| redemptions.redeemed_at    | datetime | Yes      | The date when the patient redeemed the code (ISO8601)         |
+
+`redemptions` only lists the current redemptions of the code, so it always reflects the patients who have redeemed it up to the moment of the request. Use `redemptions.patient_code` as the `code` of `POST /v1/patients/migrations` to migrate each patient to your organization. If a patient later redeemed an activation code of another organization, they still appear here, but their migration from your organization returns `404`, because the patient now belongs to the other organization.
 
 ### Default response
 
@@ -136,8 +142,18 @@ Status: 200 OK
     "last_phone_prefix": "34"
   },
   "redemptions": [
-    {"first_name": "first_name1", "last_name": "last_name1"},
-    {"first_name": "first_name2", "last_name": "last_name2"}
+    {
+      "patient_code": "0e6b3a0c-3d7e-4a53-9a8f-2b1f6c2d9e41",
+      "first_name": "first_name1",
+      "last_name": "last_name1",
+      "redeemed_at": "2026-11-02T10:15:00+00:00"
+    },
+    {
+      "patient_code": "5f1c9b7e-8a2d-4e6f-b3c1-7d9e0a4b2c58",
+      "first_name": "first_name2",
+      "last_name": "last_name2",
+      "redeemed_at": "2026-11-20T18:42:10+00:00"
+    }
   ],
   "emails": {
     "last_email": "foo@bar.com"
